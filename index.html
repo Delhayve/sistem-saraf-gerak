@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem saraf dan gerak</title>
+<style>
+  :root{
+    --bg:#f6f8fc; --card:#ffffff; --ink:#1d2433; --muted:#5b667a;
+    --saraf:#6c4ee0; --saraf-soft:#ece8fc;
+    --gerak:#e0562e; --gerak-soft:#fdebe5;
+    --line:#e3e8f1; --ok:#1f9d63; --bad:#d63b3b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  a{color:inherit;text-decoration:none}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1100px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:1.1rem}
+  .brand span{color:var(--saraf)}
+  .menu{display:flex;gap:6px;flex-wrap:wrap}
+  .menu a{padding:6px 14px;border-radius:999px;font-size:.92rem;color:var(--muted);transition:.2s}
+  .menu a:hover{background:var(--saraf-soft);color:var(--saraf)}
+
+  /* HERO */
+  .hero{background:linear-gradient(135deg,#4b2fc2 0%,#6c4ee0 45%,#e0562e 130%);color:#fff;padding:80px 20px 90px;text-align:center}
+  .hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.15;margin-bottom:14px}
+  .hero p{max-width:640px;margin:0 auto 28px;opacity:.92;font-size:1.05rem}
+  .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{padding:12px 26px;border-radius:999px;font-weight:600;border:2px solid #fff;transition:.2s}
+  .btn.solid{background:#fff;color:var(--saraf)}
+  .btn.solid:hover{transform:translateY(-2px)}
+  .btn.ghost:hover{background:rgba(255,255,255,.15)}
+
+  main{max-width:1100px;margin:auto;padding:0 20px}
+  section{padding:64px 0 10px}
+  .sec-head{margin-bottom:26px}
+  .tag{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+  .tag.s{background:var(--saraf-soft);color:var(--saraf)}
+  .tag.g{background:var(--gerak-soft);color:var(--gerak)}
+  .tag.k{background:#e5f5ec;color:var(--ok)}
+  h2{font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:1.25}
+  h3{font-size:1.25rem;margin:30px 0 10px}
+  h4{font-size:1.02rem;margin-bottom:6px}
+  p.lead{color:var(--muted);max-width:760px;margin-top:8px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 2px 10px rgba(30,40,70,.04)}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  ul.list{padding-left:20px;margin-top:6px}
+  ul.list li{margin:4px 0}
+  .saraf .card h4{color:var(--saraf)}
+  .gerak .card h4{color:var(--gerak)}
+  .note{border-left:4px solid var(--saraf);background:var(--saraf-soft);padding:14px 18px;border-radius:0 12px 12px 0;margin-top:18px}
+  .gerak .note{border-color:var(--gerak);background:var(--gerak-soft)}
+
+  /* tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{border:1px solid var(--line);background:#fff;padding:8px 18px;border-radius:999px;cursor:pointer;font-size:.93rem;font-weight:600;color:var(--muted);transition:.2s}
+  .tab.on{background:var(--saraf);border-color:var(--saraf);color:#fff}
+  .gerak .tab.on{background:var(--gerak);border-color:var(--gerak)}
+  .pane{display:none}
+  .pane.on{display:block;animation:fade .3s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+
+  /* table */
+  .tbl-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
+  table{width:100%;border-collapse:collapse;min-width:560px}
+  th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:.95rem}
+  th{background:#f0f3f9;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+
+  /* flow */
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .flow .step{background:var(--saraf-soft);color:var(--saraf);font-weight:600;padding:9px 14px;border-radius:12px;font-size:.92rem}
+  .flow .arr{color:var(--muted);font-weight:700}
+
+  /* neuron diagram */
+  .diagram{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+  .diagram svg{width:100%;height:auto;display:block}
+
+  /* accordion */
+  details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:600}
+  details[open] summary{margin-bottom:8px}
+
+  /* quiz */
+  .quiz-box{max-width:760px}
+  .progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
+  .progress div{height:100%;width:0;background:var(--ok);transition:.3s}
+  .q-text{font-size:1.15rem;font-weight:600;margin-bottom:16px}
+  .opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px;cursor:pointer;font-size:1rem;font-family:inherit;transition:.15s}
+  .opt:hover:not(:disabled){border-color:var(--saraf)}
+  .opt.right{border-color:var(--ok);background:#e7f7ef}
+  .opt.wrong{border-color:var(--bad);background:#fdeaea}
+  .fb{margin:10px 0;min-height:24px;font-size:.95rem;color:var(--muted)}
+  .next{background:var(--saraf);color:#fff;border:0;padding:11px 26px;border-radius:999px;font-weight:600;font-size:1rem;cursor:pointer;font-family:inherit}
+  .next:disabled{opacity:.4;cursor:not-allowed}
+  .score{font-size:2.6rem;font-weight:800;color:var(--saraf)}
+
+  footer{margin-top:70px;background:#1d2433;color:#c4cbdb;text-align:center;padding:30px 20px;font-size:.92rem}
+
+  @media(max-width:640px){
+    .hero{padding:56px 20px 64px}
+    section{padding-top:48px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="#beranda" class="brand">Sistem <span>Saraf</span> &amp; Gerak</a>
+    <div class="menu">
+      <a href="#saraf">Sistem saraf</a>
+      <a href="#gerak">Sistem gerak</a>
+      <a href="#hubungan">Hubungan</a>
+      <a href="#kuis">Kuis</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="beranda">
+  <h1>Sistem saraf dan gerak pada manusia</h1>
+  <p>Belajar bagaimana tubuh menerima rangsangan, mengolahnya, lalu menggerakkan anggota tubuh. Dilengkapi ringkasan materi, tabel, dan kuis latihan.</p>
+  <div class="btns">
+    <a class="btn solid" href="#saraf">Mulai belajar</a>
+    <a class="btn ghost" href="#kuis">Langsung ke kuis</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== SISTEM SARAF ===================== -->
+<section id="saraf" class="saraf">
+  <div class="sec-head">
+    <span class="tag s">Bab 1</span>
+    <h2>Sistem saraf</h2>
+    <p class="lead">Sistem saraf adalah sistem koordinasi yang menerima rangsangan, meneruskannya dalam bentuk impuls, dan menghasilkan tanggapan dengan cepat. Unit penyusunnya adalah sel saraf (neuron).</p>
+  </div>
+
+  <div class="tabs" data-group="saraf">
+    <button class="tab on" data-target="s1">Neuron</button>
+    <button class="tab" data-target="s2">Susunan saraf</button>
+    <button class="tab" data-target="s3">Otak</button>
+    <button class="tab" data-target="s4">Refleks</button>
+    <button class="tab" data-target="s5">Saraf otonom</button>
+    <button class="tab" data-target="s6">Gangguan</button>
+  </div>
+
+  <!-- Neuron -->
+  <div class="pane on" id="s1" data-group="saraf">
+    <div class="grid g2">
+      <div class="card">
+        <h4>Bagian-bagian neuron</h4>
+        <ul class="list">
+          <li><b>Badan sel</b>: mengandung inti sel dan sitoplasma; pusat metabolisme neuron.</li>
+          <li><b>Dendrit</b>: serabut pendek bercabang yang menerima impuls dan membawanya ke badan sel.</li>
+          <li><b>Akson (neurit)</b>: serabut panjang yang membawa impuls menjauhi badan sel.</li>
+          <li><b>Selubung mielin</b>: pembungkus lemak akson yang dibentuk sel Schwann; mempercepat hantaran impuls.</li>
+          <li><b>Nodus Ranvier</b>: celah di antara selubung mielin tempat impuls "melompat".</li>
+          <li><b>Sinapsis</b>: celah pertemuan antara ujung akson satu neuron dengan dendrit neuron lain. Impuls diseberangkan oleh neurotransmiter, misalnya asetilkolin.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Jenis neuron berdasarkan fungsi</h4>
+        <ul class="list">
+          <li><b>Neuron sensorik</b>: membawa impuls dari reseptor ke sistem saraf pusat.</li>
+          <li><b>Neuron motorik</b>: membawa impuls dari sistem saraf pusat ke efektor (otot atau kelenjar).</li>
+          <li><b>Neuron asosiasi (interneuron)</b>: menghubungkan neuron sensorik dengan neuron motorik; terdapat di otak dan sumsum tulang belakang.</li>
+        </ul>
+        <div class="note"><b>Arah impuls:</b> dendrit → badan sel → akson → sinapsis → dendrit neuron berikutnya.</div>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <svg viewBox="0 0 760 200" role="img" aria-label="Diagram sederhana neuron">
+        <g stroke="#6c4ee0" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M20 40 L100 90"/><path d="M20 100 L98 100"/><path d="M20 160 L100 112"/>
+          <path d="M45 70 L30 50"/>
+        </g>
+        <circle cx="140" cy="100" r="42" fill="#ece8fc" stroke="#6c4ee0" stroke-width="3"/>
+        <circle cx="140" cy="100" r="14" fill="#6c4ee0"/>
+        <line x1="182" y1="100" x2="620" y2="100" stroke="#6c4ee0" stroke-width="5"/>
+        <g fill="#f7c35a" stroke="#c98d10" stroke-width="2">
+          <rect x="220" y="86" width="80" height="28" rx="14"/>
+          <rect x="320" y="86" width="80" height="28" rx="14"/>
+          <rect x="420" y="86" width="80" height="28" rx="14"/>
+          <rect x="520" y="86" width="70" height="28" rx="14"/>
+        </g>
+        <g stroke="#6c4ee0" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M620 100 L690 55"/><path d="M620 100 L700 100"/><path d="M620 100 L690 145"/>
+        </g>
+        <g fill="#6c4ee0"><circle cx="692" cy="54" r="7"/><circle cx="704" cy="100" r="7"/><circle cx="692" cy="146" r="7"/></g>
+        <g font-size="14" fill="#1d2433" font-family="Segoe UI,sans-serif" text-anchor="middle">
+          <text x="50" y="25">Dendrit</text>
+          <text x="140" y="170">Badan sel</text>
+          <text x="360" y="70">Selubung mielin</text>
+          <text x="360" y="140">Akson</text>
+          <text x="310" y="170" fill="#8a6200" opacity="0">.</text>
+          <text x="690" y="30">Ujung akson</text>
+        </g>
+        <text x="310" y="188" font-size="12" fill="#5b667a" font-family="Segoe UI,sans-serif" text-anchor="middle">Celah di antara selubung mielin = nodus Ranvier</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Susunan saraf -->
+  <div class="pane" id="s2" data-group="saraf">
+    <div class="grid g2">
+      <div class="card">
+        <h4>Sistem saraf pusat</h4>
+        <p>Terdiri atas <b>otak</b> dan <b>sumsum tulang belakang</b>. Berfungsi sebagai pusat pengolah informasi dan pengambil keputusan. Keduanya dilindungi tulang (tengkorak dan ruas tulang belakang), tiga lapisan selaput meninges, dan cairan serebrospinal.</p>
+        <p style="margin-top:8px"><b>Sumsum tulang belakang</b> memiliki substansi kelabu (badan sel, bentuk seperti kupu-kupu) di bagian dalam dan substansi putih (akson bermielin) di bagian luar. Fungsinya menghantarkan impuls dari dan ke otak serta menjadi pusat refleks.</p>
+      </div>
+      <div class="card">
+        <h4>Sistem saraf tepi</h4>
+        <p>Menghubungkan sistem saraf pusat dengan seluruh tubuh.</p>
+        <ul class="list">
+          <li><b>12 pasang saraf kranial</b> yang keluar dari otak.</li>
+          <li><b>31 pasang saraf spinal</b> yang keluar dari sumsum tulang belakang.</li>
+          <li>Menurut kerjanya dibagi menjadi <b>sistem saraf somatik</b> (disadari) dan <b>sistem saraf otonom</b> (tidak disadari).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:18px">
+      <table>
+        <tr><th>Pembanding</th><th>Saraf somatik</th><th>Saraf otonom</th></tr>
+        <tr><td>Kerja</td><td>Disadari (dipengaruhi kehendak)</td><td>Tidak disadari</td></tr>
+        <tr><td>Efektor</td><td>Otot rangka</td><td>Otot polos, otot jantung, kelenjar</td></tr>
+        <tr><td>Contoh</td><td>Menulis, berjalan, mengangkat tangan</td><td>Detak jantung, pencernaan, pelebaran pupil</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Otak -->
+  <div class="pane" id="s3" data-group="saraf">
+    <div class="grid g3">
+      <div class="card">
+        <h4>Otak besar (serebrum)</h4>
+        <p>Pusat berpikir, ingatan, kesadaran, kecerdasan, dan gerakan yang disadari. Terbagi dua belahan (hemisfer) dan empat lobus:</p>
+        <ul class="list">
+          <li><b>Frontal</b>: berpikir, perencanaan, gerak sadar, bicara</li>
+          <li><b>Parietal</b>: perabaan, suhu, nyeri</li>
+          <li><b>Temporal</b>: pendengaran, memori</li>
+          <li><b>Oksipital</b>: penglihatan</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Otak kecil (serebelum)</h4>
+        <p>Mengatur keseimbangan tubuh, koordinasi gerak otot, dan postur. Kerusakannya membuat gerakan menjadi tidak terkoordinasi.</p>
+        <h4 style="margin-top:14px">Diensefalon</h4>
+        <ul class="list">
+          <li><b>Talamus</b>: stasiun penerus rangsangan sensorik ke otak besar</li>
+          <li><b>Hipotalamus</b>: mengatur suhu tubuh, rasa lapar, haus, dan hormon</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Batang otak</h4>
+        <ul class="list">
+          <li><b>Mesensefalon (otak tengah)</b>: refleks pupil, pergerakan mata</li>
+          <li><b>Pons</b>: penghubung otak besar, otak kecil, dan sumsum tulang belakang; mengatur pernapasan</li>
+          <li><b>Medula oblongata</b>: mengatur denyut jantung, pernapasan, tekanan darah, bersin, batuk, menelan</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Refleks -->
+  <div class="pane" id="s4" data-group="saraf">
+    <div class="card">
+      <h4>Gerak sadar dan gerak refleks</h4>
+      <p><b>Gerak sadar</b> dimulai dari otak: rangsangan → reseptor → neuron sensorik → otak → neuron motorik → efektor.</p>
+      <p style="margin-top:8px"><b>Gerak refleks</b> adalah tanggapan cepat tanpa melibatkan pusat pemikiran otak. Lintasannya disebut <b>busur refleks</b>:</p>
+      <div class="flow">
+        <span class="step">Rangsangan</span><span class="arr">→</span>
+        <span class="step">Reseptor</span><span class="arr">→</span>
+        <span class="step">Neuron sensorik</span><span class="arr">→</span>
+        <span class="step">Sumsum tulang belakang (interneuron)</span><span class="arr">→</span>
+        <span class="step">Neuron motorik</span><span class="arr">→</span>
+        <span class="step">Efektor</span>
+      </div>
+      <ul class="list">
+        <li><b>Refleks sumsum tulang belakang</b>: menarik tangan saat tersentuh benda panas, refleks lutut.</li>
+        <li><b>Refleks otak</b>: berkedip, menutup mata saat terkena cahaya terang, pupil mengecil, bersin.</li>
+      </ul>
+      <div class="note">Impuls refleks tidak melewati otak besar sehingga tanggapan jauh lebih cepat. Otak baru "tahu" setelah gerakan terjadi.</div>
+    </div>
+  </div>
+
+  <!-- Otonom -->
+  <div class="pane" id="s5" data-group="saraf">
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Organ / fungsi</th><th>Simpatik</th><th>Parasimpatik</th></tr>
+        <tr><td>Kondisi</td><td>Siaga, menghadapi bahaya ("lawan atau lari")</td><td>Istirahat dan pemulihan</td></tr>
+        <tr><td>Detak jantung</td><td>Dipercepat</td><td>Diperlambat</td></tr>
+        <tr><td>Pupil mata</td><td>Melebar</td><td>Mengecil</td></tr>
+        <tr><td>Pernapasan (bronkus)</td><td>Melebar</td><td>Menyempit</td></tr>
+        <tr><td>Pencernaan</td><td>Dihambat</td><td>Dirangsang</td></tr>
+        <tr><td>Kantung kemih</td><td>Relaksasi</td><td>Kontraksi</td></tr>
+      </table>
+    </div>
+    <div class="note">Kedua sistem bekerja berlawanan (antagonis) sehingga kondisi tubuh tetap seimbang.</div>
+  </div>
+
+  <!-- Gangguan -->
+  <div class="pane" id="s6" data-group="saraf">
+    <details open><summary>Epilepsi</summary>Kejang berulang akibat aktivitas listrik otak yang tidak normal.</details>
+    <details><summary>Parkinson</summary>Degenerasi sel penghasil dopamin; gejalanya tremor, kaku otot, dan gerak lambat.</details>
+    <details><summary>Alzheimer</summary>Penyakit degeneratif yang menyebabkan pikun dan penurunan daya ingat secara bertahap.</details>
+    <details><summary>Meningitis</summary>Peradangan selaput otak (meninges), umumnya akibat infeksi bakteri atau virus.</details>
+    <details><summary>Stroke</summary>Gangguan aliran darah ke otak karena penyumbatan atau pecahnya pembuluh darah; dapat menyebabkan kelumpuhan.</details>
+    <details><summary>Neuritis</summary>Peradangan pada saraf yang menimbulkan nyeri, kesemutan, atau mati rasa.</details>
+    <details><summary>Insomnia</summary>Sulit tidur atau tidur tidak nyenyak.</details>
+  </div>
+</section>
+
+<!-- ===================== SISTEM GERAK ===================== -->
+<section id="gerak" class="gerak">
+  <div class="sec-head">
+    <span class="tag g">Bab 2</span>
+    <h2>Sistem gerak</h2>
+    <p class="lead">Sistem gerak tersusun atas <b>rangka</b> (alat gerak pasif), <b>sendi</b> (penghubung), dan <b>otot</b> (alat gerak aktif). Ketiganya bekerja sama sehingga tubuh dapat bergerak, berdiri tegak, dan terlindungi.</p>
+  </div>
+
+  <div class="tabs" data-group="gerak">
+    <button class="tab on" data-target="g1">Rangka</button>
+    <button class="tab" data-target="g2">Tulang</button>
+    <button class="tab" data-target="g3">Sendi</button>
+    <button class="tab" data-target="g4">Otot</button>
+    <button class="tab" data-target="g5">Mekanisme gerak</button>
+    <button class="tab" data-target="g6">Gangguan</button>
+  </div>
+
+  <!-- Rangka -->
+  <div class="pane on" id="g1" data-group="gerak">
+    <div class="grid g2">
+      <div class="card">
+        <h4>Fungsi rangka</h4>
+        <ul class="list">
+          <li>Menopang dan memberi bentuk tubuh</li>
+          <li>Melindungi organ dalam (otak, jantung, paru-paru)</li>
+          <li>Tempat melekatnya otot</li>
+          <li>Tempat pembentukan sel darah (sumsum merah)</li>
+          <li>Tempat penyimpanan mineral (kalsium dan fosfor)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Pembagian rangka orang dewasa (206 tulang)</h4>
+        <ul class="list">
+          <li><b>Tengkorak</b>: tulang tempurung kepala dan tulang wajah</li>
+          <li><b>Tulang belakang</b>: 33 ruas, yaitu 7 leher, 12 punggung, 5 pinggang, 5 sakrum (menyatu), 4 tulang ekor (menyatu)</li>
+          <li><b>Tulang dada dan rusuk</b>: 12 pasang rusuk (7 sejati, 3 palsu, 2 melayang)</li>
+          <li><b>Gelang bahu</b>: tulang selangka dan tulang belikat</li>
+          <li><b>Anggota gerak atas</b>: lengan atas (humerus), hasta (ulna), pengumpil (radius), pergelangan, telapak, jari</li>
+          <li><b>Gelang panggul</b>: tulang usus, duduk, dan kemaluan</li>
+          <li><b>Anggota gerak bawah</b>: paha (femur), tempurung lutut (patela), tulang kering (tibia), betis (fibula), pergelangan, telapak, jari</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tulang -->
+  <div class="pane" id="g2" data-group="gerak">
+    <div class="grid g2">
+      <div class="card">
+        <h4>Tulang rawan (kartilago)</h4>
+        <ul class="list">
+          <li><b>Hialin</b>: ujung tulang, hidung, cincin trakea</li>
+          <li><b>Elastis</b>: daun telinga, epiglotis</li>
+          <li><b>Fibrosa</b>: cakram antarruas tulang belakang</li>
+        </ul>
+        <h4 style="margin-top:14px">Sel pembentuk tulang</h4>
+        <ul class="list">
+          <li><b>Osteoblas</b>: sel pembentuk tulang</li>
+          <li><b>Osteosit</b>: sel tulang dewasa</li>
+          <li><b>Osteoklas</b>: sel perusak/pengikis tulang</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Tulang keras (osteon) menurut bentuk</h4>
+        <ul class="list">
+          <li><b>Tulang pipa</b>: lengan, paha, betis</li>
+          <li><b>Tulang pipih</b>: tengkorak, tulang rusuk, belikat</li>
+          <li><b>Tulang pendek</b>: pergelangan tangan dan kaki, ruas tulang belakang</li>
+          <li><b>Tulang tidak beraturan</b>: ruas-ruas tulang belakang, tulang wajah</li>
+        </ul>
+        <div class="note">Pembentukan tulang (osifikasi): tulang rawan perlahan berganti menjadi tulang keras. Kalsium dan vitamin D sangat berperan dalam proses ini.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sendi -->
+  <div class="pane" id="g3" data-group="gerak">
+    <p class="lead" style="margin-bottom:14px">Sendi (artikulasi) adalah hubungan antara dua tulang atau lebih. <b>Ligamen</b> mengikat tulang dengan tulang, sedangkan <b>tendon</b> mengikat otot dengan tulang.</p>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Jenis sendi</th><th>Sifat gerak</th><th>Contoh</th></tr>
+        <tr><td>Sinartrosis</td><td>Tidak dapat digerakkan</td><td>Hubungan antartulang tengkorak</td></tr>
+        <tr><td>Amfiartrosis</td><td>Gerak terbatas</td><td>Antarruas tulang belakang, rusuk dan dada</td></tr>
+        <tr><td>Diartrosis</td><td>Gerak bebas</td><td>Lihat jenis-jenis di bawah</td></tr>
+      </table>
+    </div>
+    <h3 style="color:var(--gerak)">Jenis sendi gerak bebas</h3>
+    <div class="grid g3">
+      <div class="card"><h4>Engsel</h4><p>Gerak satu arah, seperti membuka-menutup pintu. Contoh: siku, lutut, jari.</p></div>
+      <div class="card"><h4>Putar</h4><p>Gerak memutar pada sumbu. Contoh: antara tulang atlas dan poros (leher), pengumpil dan hasta.</p></div>
+      <div class="card"><h4>Pelana</h4><p>Gerak ke dua arah seperti pelana. Contoh: pangkal ibu jari.</p></div>
+      <div class="card"><h4>Peluru</h4><p>Gerak ke segala arah. Contoh: bahu dan pangkal paha.</p></div>
+      <div class="card"><h4>Geser</h4><p>Gerak menggeser. Contoh: pergelangan tangan dan kaki, antarruas tulang belakang.</p></div>
+      <div class="card"><h4>Kondiloid (elipsoid)</h4><p>Gerak dua arah. Contoh: antara tulang pengumpil dan pergelangan tangan.</p></div>
+    </div>
+  </div>
+
+  <!-- Otot -->
+  <div class="pane" id="g4" data-group="gerak">
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Ciri</th><th>Otot polos</th><th>Otot lurik (rangka)</th><th>Otot jantung</th></tr>
+        <tr><td>Bentuk sel</td><td>Gelendong</td><td>Silindris panjang, bergaris terang-gelap</td><td>Silindris bercabang, bergaris</td></tr>
+        <tr><td>Inti sel</td><td>Satu, di tengah</td><td>Banyak, di tepi</td><td>Satu atau dua, di tengah</td></tr>
+        <tr><td>Kerja</td><td>Tidak disadari</td><td>Disadari</td><td>Tidak disadari</td></tr>
+        <tr><td>Kontraksi</td><td>Lambat, tahan lama</td><td>Cepat, mudah lelah</td><td>Ritmis, tidak mudah lelah</td></tr>
+        <tr><td>Letak</td><td>Dinding lambung, usus, pembuluh darah</td><td>Melekat pada rangka</td><td>Dinding jantung</td></tr>
+      </table>
+    </div>
+    <div class="note">Otot jantung memiliki <b>diskus interkalaris</b>, yaitu sambungan antarsel yang membantu hantaran impuls sehingga jantung berdenyut serentak.</div>
+  </div>
+
+  <!-- Mekanisme -->
+  <div class="pane" id="g5" data-group="gerak">
+    <div class="grid g2">
+      <div class="card">
+        <h4>Kontraksi otot</h4>
+        <p>Serabut otot tersusun atas unit berulang yang disebut <b>sarkomer</b>, berisi filamen <b>aktin</b> (tipis) dan <b>miosin</b> (tebal). Saat impuls saraf tiba, ion kalsium dilepaskan, kepala miosin menarik aktin, dan sarkomer memendek. Proses ini membutuhkan energi dari <b>ATP</b>.</p>
+      </div>
+      <div class="card">
+        <h4>Otot antagonis</h4>
+        <p>Otot bekerja berpasangan dengan efek berlawanan.</p>
+        <ul class="list">
+          <li><b>Fleksor</b> (menekuk) dan <b>ekstensor</b> (meluruskan)</li>
+          <li>Contoh: <b>bisep</b> berkontraksi dan <b>trisep</b> relaksasi saat lengan menekuk; kebalikannya saat lengan meluruskan.</li>
+          <li>Pasangan lain: abduktor-adduktor, supinator-pronator.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">Mekanisme gerak: <b>tulang</b> = alat gerak pasif, <b>otot</b> = alat gerak aktif (menarik tulang), <b>sendi</b> = poros gerak.</div>
+  </div>
+
+  <!-- Gangguan -->
+  <div class="pane" id="g6" data-group="gerak">
+    <h3 style="margin-top:0;color:var(--gerak)">Gangguan pada tulang</h3>
+    <details open><summary>Fraktur (patah tulang)</summary>Tulang patah; dapat berupa fraktur tertutup (kulit utuh) atau terbuka (tulang menembus kulit).</details>
+    <details><summary>Osteoporosis</summary>Tulang keropos dan rapuh karena kekurangan kalsium, umumnya pada usia lanjut.</details>
+    <details><summary>Rakitis</summary>Tulang lunak dan melengkung pada anak akibat kekurangan vitamin D dan kalsium.</details>
+    <details><summary>Kelainan tulang belakang</summary><b>Kifosis</b> (membungkuk ke belakang), <b>lordosis</b> (melengkung berlebih ke depan), <b>skoliosis</b> (melengkung ke samping).</details>
+    <details><summary>Gangguan sendi</summary><b>Artritis</b> (radang sendi), <b>terkilir</b> (ligamen robek atau tertarik), <b>dislokasi</b> (sendi bergeser).</details>
+    <h3 style="color:var(--gerak)">Gangguan pada otot</h3>
+    <details><summary>Atrofi</summary>Otot mengecil karena jarang digunakan.</details>
+    <details><summary>Hipertrofi</summary>Otot membesar karena sering dilatih.</details>
+    <details><summary>Kram</summary>Kontraksi otot mendadak dan nyeri.</details>
+    <details><summary>Distrofi otot</summary>Otot melemah progresif akibat kelainan genetik.</details>
+    <details><summary>Tetanus</summary>Otot kaku akibat toksin bakteri <i>Clostridium tetani</i>.</details>
+  </div>
+</section>
+
+<!-- ===================== HUBUNGAN ===================== -->
+<section id="hubungan">
+  <div class="sec-head">
+    <span class="tag s">Bab 3</span>
+    <h2>Hubungan sistem saraf dan sistem gerak</h2>
+    <p class="lead">Otot tidak dapat berkontraksi tanpa perintah saraf. Contohnya saat kamu mengambil sebuah buku:</p>
+  </div>
+  <div class="card">
+    <div class="flow">
+      <span class="step">Mata melihat buku</span><span class="arr">→</span>
+      <span class="step">Impuls sensorik ke otak</span><span class="arr">→</span>
+      <span class="step">Otak besar memutuskan</span><span class="arr">→</span>
+      <span class="step">Otak kecil mengoordinasi</span><span class="arr">→</span>
+      <span class="step">Neuron motorik ke otot lengan</span><span class="arr">→</span>
+      <span class="step" style="background:var(--gerak-soft);color:var(--gerak)">Otot berkontraksi, tulang bergerak</span>
+    </div>
+    <p>Sinapsis antara ujung neuron motorik dan serabut otot disebut <b>sambungan neuromuskular</b>; di sinilah neurotransmiter asetilkolin memicu kontraksi.</p>
+  </div>
+</section>
+
+<!-- ===================== KUIS ===================== -->
+<section id="kuis">
+  <div class="sec-head">
+    <span class="tag k">Latihan</span>
+    <h2>Kuis singkat</h2>
+    <p class="lead">Uji pemahamanmu dengan 10 soal pilihan ganda.</p>
+  </div>
+  <div class="card quiz-box" id="quizBox"></div>
+</section>
+
+</main>
+
+<footer>
+  <p>Sistem saraf dan gerak &mdash; Materi pembelajaran Biologi tentang tubuh manusia</p>
+</footer>
+
+<script>
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tabs').forEach(function(tabs){
+  var group = tabs.dataset.group;
+  tabs.querySelectorAll('.tab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabs.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      document.querySelectorAll('.pane[data-group="'+group+'"]').forEach(function(p){ p.classList.remove('on'); });
+      document.getElementById(btn.dataset.target).classList.add('on');
+    });
+  });
+});
+
+/* ---------- Quiz ---------- */
+var questions = [
+  {q:"Bagian neuron yang menerima impuls dan membawanya ke badan sel adalah ...", o:["Akson","Dendrit","Nodus Ranvier","Selubung mielin"], a:1, e:"Dendrit menerima impuls menuju badan sel, sedangkan akson membawanya menjauhi badan sel."},
+  {q:"Bagian otak yang mengatur keseimbangan dan koordinasi gerak otot adalah ...", o:["Otak besar","Hipotalamus","Otak kecil","Medula oblongata"], a:2, e:"Otak kecil (serebelum) mengoordinasi gerakan dan menjaga keseimbangan."},
+  {q:"Urutan lintasan impuls pada gerak refleks yang benar adalah ...", o:["Reseptor → neuron motorik → sumsum tulang belakang → efektor","Reseptor → neuron sensorik → sumsum tulang belakang → neuron motorik → efektor","Reseptor → otak → neuron motorik → efektor","Efektor → neuron sensorik → otak → reseptor"], a:1, e:"Busur refleks: reseptor, neuron sensorik, interneuron di sumsum tulang belakang, neuron motorik, lalu efektor."},
+  {q:"Pusat pengaturan denyut jantung dan pernapasan terdapat pada ...", o:["Medula oblongata","Talamus","Otak besar lobus frontal","Serebelum"], a:0, e:"Medula oblongata mengatur fungsi vital seperti denyut jantung dan pernapasan."},
+  {q:"Pengaruh saraf parasimpatik terhadap detak jantung adalah ...", o:["Mempercepat","Memperlambat","Tidak berpengaruh","Menghentikan"], a:1, e:"Parasimpatik bekerja saat istirahat sehingga detak jantung diperlambat."},
+  {q:"Tulang penyusun gelang bahu adalah ...", o:["Tulang usus dan tulang duduk","Humerus dan ulna","Tulang selangka dan tulang belikat","Femur dan tibia"], a:2, e:"Gelang bahu tersusun atas tulang selangka (klavikula) dan tulang belikat (skapula)."},
+  {q:"Sendi pada bahu dan pangkal paha termasuk sendi ...", o:["Engsel","Peluru","Pelana","Geser"], a:1, e:"Sendi peluru memungkinkan gerakan ke segala arah."},
+  {q:"Otot yang bekerja tidak disadari, berinti satu di tengah, dan bercabang-cabang adalah ...", o:["Otot polos","Otot lurik","Otot jantung","Otot rangka"], a:2, e:"Otot jantung memiliki sel bercabang, bergaris, berinti satu di tengah, dan bekerja tidak disadari."},
+  {q:"Saat lengan menekuk, otot yang berkontraksi dan otot yang relaksasi secara berurutan adalah ...", o:["Trisep dan bisep","Bisep dan trisep","Bisep dan bisep","Trisep dan trisep"], a:1, e:"Bisep (fleksor) berkontraksi, trisep (ekstensor) relaksasi saat lengan menekuk."},
+  {q:"Tulang menjadi keropos dan mudah patah, terutama pada usia lanjut, karena kekurangan kalsium. Kelainan ini disebut ...", o:["Rakitis","Skoliosis","Artritis","Osteoporosis"], a:3, e:"Osteoporosis adalah pengeroposan tulang akibat berkurangnya kepadatan massa tulang."}
+];
+
+var box = document.getElementById('quizBox');
+var idx = 0, score = 0, answered = false;
+
+function render(){
+  if(idx >= questions.length){ return finish(); }
+  var Q = questions[idx];
+  answered = false;
+  var html = '<div class="progress"><div style="width:'+(idx/questions.length*100)+'%"></div></div>';
+  html += '<p style="color:var(--muted);font-size:.9rem;margin-bottom:6px">Soal '+(idx+1)+' dari '+questions.length+'</p>';
+  html += '<p class="q-text">'+Q.q+'</p>';
+  Q.o.forEach(function(t,i){
+    html += '<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+t+'</button>';
+  });
+  html += '<p class="fb" id="fb"></p>';
+  html += '<button class="next" id="nextBtn" disabled>'+(idx === questions.length-1 ? 'Lihat hasil' : 'Soal berikutnya')+'</button>';
+  box.innerHTML = html;
+
+  box.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(answered) return;
+      answered = true;
+      var pick = +b.dataset.i;
+      var opts = box.querySelectorAll('.opt');
+      opts.forEach(function(o){ o.disabled = true; });
+      opts[Q.a].classList.add('right');
+      if(pick === Q.a){ score++; document.getElementById('fb').textContent = 'Benar! ' + Q.e; }
+      else { b.classList.add('wrong'); document.getElementById('fb').textContent = 'Kurang tepat. ' + Q.e; }
+      document.getElementById('nextBtn').disabled = false;
+    });
+  });
+  document.getElementById('nextBtn').addEventListener('click', function(){ idx++; render(); });
+}
+
+function finish(){
+  var pct = Math.round(score/questions.length*100);
+  var msg = pct >= 80 ? 'Hebat! Pemahamanmu sudah sangat baik.' : pct >= 60 ? 'Bagus! Ulangi sedikit materi yang masih kurang.' : 'Ayo pelajari materinya sekali lagi, lalu coba lagi.';
+  box.innerHTML = '<div style="text-align:center;padding:10px 0">' +
+    '<p style="color:var(--muted)">Skor akhir</p>' +
+    '<p class="score">'+score+' / '+questions.length+'</p>' +
+    '<p style="margin:8px 0 22px">'+msg+'</p>' +
+    '<button class="next" id="again">Ulangi kuis</button></div>';
+  document.getElementById('again').addEventListener('click', function(){ idx=0; score=0; render(); });
+}
+render();
+</script>
+</body>
+</html>
